@@ -1,10 +1,11 @@
+import { accessOrigin, accessRole } from "@/lib/sansa-access";
 import { NextRequest, NextResponse } from "next/server";
-import { accounts, noStoreRedirect, readBoundedForm, sameOrigin, SESSION_COOKIE, sessionRole } from "@/lib/dashboard-auth";
+import { noStoreRedirect, readBoundedForm, SESSION_COOKIE } from "@/lib/dashboard-auth";
 import { backendFetch } from "@/lib/server-api";
 
 export async function POST(request: NextRequest) {
-  const role = await sessionRole(accounts(), request.cookies.get(SESSION_COOKIE)?.value);
-  if (!role || !sameOrigin(request)) return new NextResponse(null, {status:403});
+  const role = await accessRole(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!role || !accessOrigin(request)) return new NextResponse(null, {status:403});
   try {
     const input = await readBoundedForm(request, 24000);
     if (!input) return noStoreRedirect(request, "/operacao?estado=erro");

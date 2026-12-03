@@ -104,8 +104,8 @@ export function noStoreRedirect(request: NextRequest, location: string, status: 
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
-export function writeSession(response: NextResponse, value: string, clear = false) {
-  response.cookies.set(SESSION_COOKIE, value, { maxAge: clear ? 0 : SESSION_SECONDS, path: "/", httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production" });
+export function writeSession(response: NextResponse, value: string, clear = false, options?: {maxAge: number; sameSite:"lax"}) {
+  response.cookies.set(SESSION_COOKIE, value, { maxAge: clear ? 0 : options?.maxAge ?? SESSION_SECONDS, path: "/", httpOnly: true, sameSite: options?.sameSite ?? "strict", secure: process.env.NODE_ENV === "production" || !!options });
   return response;
 }
 
