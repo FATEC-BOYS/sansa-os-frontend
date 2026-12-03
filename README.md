@@ -8,7 +8,7 @@ A versão 0.1 oferece:
 - Criação de rascunhos e aprovação/rejeição humana (sem disparar mensagens)
 - Catálogo de agentes, exibindo honestamente quando não estão conectados
 - Leitura do backend exclusivamente pelo servidor; chave da API nunca vai ao navegador
-- Proteção básica do painel por usuário/senha na camada de middleware
+- Login do painel com sessão assinada e proteção das rotas internas no middleware
 
 ## Rodar localmente
 1. Configure e inicie primeiro o repositório `sansa-os-backend-`.
@@ -27,7 +27,19 @@ O botão **Sincronizar CRM** chama o backend, que lê a planilha Google Sheets o
 - Nenhuma automação existente do ChatGPT é pausada, renomeada, reiniciada ou controlada por este painel.
 - A aprovação de um rascunho **não envia** e-mail; o backend mantém apenas a decisão.
 - Credenciais de API são variáveis de servidor; não use prefixo `NEXT_PUBLIC_` para elas.
-- Não publique este painel sem proteção de acesso. O Basic Auth incluído é uma proteção inicial; para produção adicione autenticação de sessão, usuários e RBAC.
+- Não publique este painel sem proteção de acesso. O login usa as variáveis existentes `SANSA_DASHBOARD_USER` e `SANSA_DASHBOARD_PASSWORD` (use uma senha longa e aleatória). O cookie de sessão tem validade de oito horas, é HttpOnly e, em produção, exige HTTPS. `SANSA_DASHBOARD_SESSION_SECRET` é opcional; se usado, configure um segredo aleatório idêntico em todas as instâncias do front. Alterar a credencial ou o segredo invalida as sessões existentes. O Basic Auth legado continua disponível apenas para clientes diretos das rotas internas da API.
+
+### Permissões do painel
+
+| Perfil | Pode | Não pode |
+| --- | --- | --- |
+| Não autenticado | Acessar a tela de login | Ler o painel ou chamar as APIs internas |
+| Operador (opcional) | Criar nota interna pendente de revisão pela tela de Operação | Ler o painel, CRM ou conversas; aprovar, rejeitar, editar ou disparar mensagens |
+| Administrador | Usar o painel e executar as ações existentes de revisão/sincronização | A aprovação em si não dispara mensagens automaticamente |
+
+O operador só é habilitado se `SANSA_OPERATOR_USER` e `SANSA_OPERATOR_PASSWORD` forem configurados; use usuário e senha distintos do administrador, com senha aleatória de no mínimo 20 caracteres. O papel é validado no servidor e o operador só pode chamar a rota de criação de nota interna. Esta versão tem uma conta configurável por perfil; atribuição por usuário, segundo fator e revogação central de sessões exigem um provedor de identidade. O botão **Sair** remove a sessão do navegador. Antes de abrir o painel a uma equipe, aplique limite de tentativas de login na borda.
+
+Teste de integração local: `npm run build && node --test tests/dashboard-login.test.mjs`.
 - **Visibilidade GitHub:** na criação, os repositórios apareceram como públicos. Antes de incluir dados operacionais, altere-os para privados em Settings → General → Danger Zone → Change repository visibility.
 
 Repos relacionados: `sansa-os-backend-` e `sansa-os-agents`.
