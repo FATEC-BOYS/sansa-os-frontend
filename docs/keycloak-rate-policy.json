@@ -7,5 +7,5 @@
   "minimumQuickLoginWaitSeconds": 60,
   "quickLoginCheckMilliSeconds": 1000,
   "maxFailureWaitSeconds": 900,
-  "maxDeltaTimeSeconds": 900
+  "maxDeltaTimeSeconds": 1800
 }
