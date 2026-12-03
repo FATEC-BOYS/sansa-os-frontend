@@ -168,7 +168,7 @@ export default function Dashboard({initialData,connectionError}:{initialData:Ove
 
     <div className="workspace">
       <header className="topbar"><div className="breadcrumb">SANSA OS <ChevronRight size={14}/> <strong>{nav.find(n=>n.id===tab)?.label}</strong></div>
-        <div className="topbar-right"><span className="topbar-date">OFICINA DIGITAL</span><Status label={connected?"API conectada":"API desconectada"} kind={connected?"ok":"warning"}/></div></header>
+        <div className="topbar-right"><span className="topbar-date">OFICINA DIGITAL</span><Status label={connected?"API conectada":"API desconectada"} kind={connected?"ok":"warning"}/><form action="/api/auth/logout" method="post"><button type="submit" className="btn-outline small">Sair</button></form></div></header>
 
       <main className="content">
         <div className="page-heading"><div><div className="eyebrow header-eyebrow"><span className="red-square"/> COMMAND CENTER / SANSA 001</div>
