@@ -1,10 +1,11 @@
+import { accessRole } from "@/lib/sansa-access";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { accounts, SESSION_COOKIE, sessionRole } from "@/lib/dashboard-auth";
+import { SESSION_COOKIE } from "@/lib/dashboard-auth";
 import "../login/login.css";
 
 export default async function OperatorPage({searchParams}: {searchParams: Promise<{estado?: string}>}) {
-  const role = await sessionRole(accounts(), (await cookies()).get(SESSION_COOKIE)?.value);
+  const role = await accessRole((await cookies()).get(SESSION_COOKIE)?.value);
   if (!role) redirect("/login");
   const {estado} = await searchParams;
   return (

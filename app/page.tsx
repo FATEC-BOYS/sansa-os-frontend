@@ -1,6 +1,8 @@
+import { oidcMode } from "@/lib/account-access";
+import { accessConfigured, accessRole } from "@/lib/sansa-access";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { accounts, SESSION_COOKIE, sessionRole } from "@/lib/dashboard-auth";
+import { SESSION_COOKIE } from "@/lib/dashboard-auth";
 import Dashboard from "@/components/dashboard";
 import { backendFetch } from "@/lib/server-api";
 import type { Overview } from "@/lib/types";
@@ -8,9 +10,8 @@ import type { Overview } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const config = accounts();
-  if (config.length || process.env.NODE_ENV !== "development") {
-    const role = await sessionRole(config, (await cookies()).get(SESSION_COOKIE)?.value);
+  if (oidcMode() || accessConfigured() || process.env.NODE_ENV !== "development") {
+    const role = await accessRole((await cookies()).get(SESSION_COOKIE)?.value);
     if (!role) redirect("/login");
     if (role !== "admin") redirect("/operacao");
   }

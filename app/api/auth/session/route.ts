@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accounts, landing, newSession, noStoreRedirect, sameOrigin, readBoundedForm, validCredentials, writeSession } from "@/lib/dashboard-auth";
 
+import { oidcMode } from "@/lib/account-access";
+
 export async function POST(request: NextRequest) {
+  if (oidcMode()) return new NextResponse(null,{status:404});
   if (!sameOrigin(request)) return new NextResponse("Origem não permitida.", { status: 403, headers: { "Cache-Control": "no-store" } });
   const config = accounts();
   if (!config.length) return noStoreRedirect(request, "/login?estado=indisponivel");
