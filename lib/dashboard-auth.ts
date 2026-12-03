@@ -95,11 +95,21 @@ export function sameOrigin(request: NextRequest) {
   }
 }
 export function noStoreRedirect(request: NextRequest, location: string, status: 303 | 307 = 303) {
-  const url = new URL(location, request.url);
+  let url = new URL(location, request.url);
   const host = request.headers.get("host");
   const forwarded = request.headers.get("x-forwarded-proto");
-  if (host && /^[a-z0-9.:[\]-]+$/i.test(host)) url.host = host;
-  if (forwarded === "https" || forwarded === "http") url.protocol = forwarded + ":";
+  const protocol = forwarded === "https" || forwarded === "http" ? forwarded : url.protocol.slice(0, -1);
+  if (host && /^[a-z0-9.:[\]-]+$/i.test(host)) {
+    try {
+      // Construct from the external authority: assigning URL.host alone
+      // retains the old internal port when Host declares no port.
+      url = new URL(location, `${protocol}://${host}`);
+    } catch {
+      url.protocol = `${protocol}:`;
+    }
+  } else {
+    url.protocol = `${protocol}:`;
+  }
   const response = NextResponse.redirect(url, status);
   response.headers.set("Cache-Control", "no-store");
   return response;

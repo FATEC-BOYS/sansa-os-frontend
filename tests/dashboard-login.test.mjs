@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { once } from "node:events";
 import { createServer } from "node:net";
-import { createServer as mockHttp } from "node:http";
+import { createServer as mockHttp, request as rawHttp } from "node:http";
 import { test } from "node:test";
 
 const user = "sansa-local-test";
@@ -118,4 +118,30 @@ test("produção sem credenciais não libera painel nem API", async t => {
   assert.equal(location(result), "/login?estado=indisponivel");
   assert.match(await (await request("/login")).text(), /O acesso está indisponível/);
   assert.equal((await request("/api/overview")).status, 503);
+});
+
+test("redirecionamentos atrás de proxy não expõem a porta interna", async t => {
+  const {origin} = await start(t, true);
+  const publicOrigin = "https://painel.example.test";
+  const publicHost = new URL(publicOrigin).host;
+  const visit = (path, data) => new Promise((resolve, reject) => {
+    const body = data ? new URLSearchParams(data).toString() : null;
+    const req = rawHttp(origin + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        Host: publicHost,
+        "X-Forwarded-Proto": "https",
+        ...(body ? {Origin: publicOrigin, "Content-Type": "application/x-www-form-urlencoded", "Content-Length": Buffer.byteLength(body)} : {}),
+      },
+    }, res => {
+      res.resume();
+      resolve({status: res.statusCode, location: res.headers.location});
+    });
+    req.on("error", reject);
+    req.end(body);
+  });
+  const invalid = await visit("/api/auth/session", {usuario:user, senha:"incorrect"});
+  assert.deepEqual(invalid,{status:303,location:publicOrigin+"/login?estado=invalido"});
+  const valid = await visit("/api/auth/session", {usuario:user,senha:pass});
+  assert.deepEqual(valid,{status:303,location:publicOrigin+"/"});
 });
